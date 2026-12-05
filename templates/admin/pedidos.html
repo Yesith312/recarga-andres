@@ -1,0 +1,34 @@
+{% extends "admin/base_admin.html" %}
+{% block contenido %}
+<section class="panel">
+  <h1>Pedidos</h1>
+  <div class="cifras">
+    <p><strong>{{ por_atender }}</strong> por atender</p>
+    <p><strong>{{ resumen.n }}</strong> entregados</p>
+    <p><strong>{{ resumen.ventas|pesos }}</strong> vendido</p>
+    <p><strong>{{ resumen.margen|pesos }}</strong> margen bruto</p>
+  </div>
+  <p class="aviso">Antes de pasar a "Recargando", confirma en tu app de Nequi o Daviplata que el dinero llegó. Los pantallazos se falsifican.</p>
+  <nav class="filtros">
+    <a href="{{ url_for('admin.pedidos') }}" {% if not filtro %}aria-current="page"{% endif %}>Todos</a>
+    {% for k, v in ESTADOS.items() %}<a href="{{ url_for('admin.pedidos', estado=k) }}" {% if filtro == k %}aria-current="page"{% endif %}>{{ v }}</a>{% endfor %}
+  </nav>
+  {% for p in pedidos %}
+  <article class="pedido">
+    <header><strong>{{ p.codigo }}</strong> <span class="estado estado-{{ p.estado }}">{{ ESTADOS[p.estado] }}</span></header>
+    <p>{{ p.paquete_nombre }} por {{ p.precio|pesos }} ({{ p.metodo|capitalize }}), {{ p.creado|fecha }}</p>
+    <p>ID <b id="id{{ p.id }}">{{ p.jugador_id }}</b> <button type="button" class="boton-suave" data-copiar="id{{ p.id }}">Copiar ID</button> {{ p.apodo }}</p>
+    <p>WhatsApp <a href="https://wa.me/57{{ p.whatsapp }}" target="_blank" rel="noopener noreferrer">{{ p.whatsapp }}</a>. Referencia: {{ p.referencia or 'sin reportar' }}</p>
+    {% if p.repetida > 1 %}<p class="error">Esta referencia aparece en {{ p.repetida }} pedidos. Revisa posible fraude.</p>{% endif %}
+    {% if transiciones[p.estado] %}
+    <form method="post" action="{{ url_for('admin.actualizar', pid=p.id) }}" class="linea">
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <select name="estado" aria-label="Nuevo estado">{% for e in transiciones[p.estado] %}<option value="{{ e }}">{{ ESTADOS[e] }}</option>{% endfor %}</select>
+      <input name="nota" value="{{ p.nota }}" maxlength="200" placeholder="Mensaje para el cliente" aria-label="Mensaje para el cliente">
+      <button class="boton">Guardar</button>
+    </form>
+    {% endif %}
+  </article>
+  {% else %}<p>No hay pedidos aquí todavía.</p>{% endfor %}
+</section>
+{% endblock %}

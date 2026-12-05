@@ -1,0 +1,21 @@
+databases:
+  - name: recarga-andres-db
+    plan: free
+
+services:
+  - type: web
+    name: recarga-andres
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn "app:create_app()" --workers 1 --threads 8 --bind 0.0.0.0:$PORT
+    healthCheckPath: /salud
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: recarga-andres-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false

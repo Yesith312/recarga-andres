@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Recarga Andrés{% endblock %}</title>
+  <meta name="description" content="Recarga diamantes para Free Fire en Colombia. Paga con Nequi o Daviplata. Solo necesitas tu ID de jugador.">
+  <meta name="theme-color" content="#1b1248">
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  {% for hoja in ['base', 'tienda', 'panel'] %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/' ~ hoja ~ '.css') }}">
+  {% endfor %}
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <a class="marca" href="{{ url_for('public.inicio') }}">
+      <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="" width="40" height="40">
+      <span>Recarga Andrés</span>
+    </a>
+    <nav>
+      {% block nav %}
+      <a href="{{ url_for('public.inicio') }}#tienda">Recargar</a>
+      <a href="{{ url_for('public.consultar') }}">Mi pedido</a>
+      {% endblock %}
+    </nav>
+  </header>
+  <main id="contenido">
+    {% for tipo, mensaje in get_flashed_messages(with_categories=true) %}
+      <p class="aviso aviso-{{ tipo }}" role="status">{{ mensaje }}</p>
+    {% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer class="pie">
+    <p>Recarga Andrés es una tienda independiente. No está afiliada, patrocinada ni avalada por Garena. Free Fire es marca de sus respectivos dueños.</p>
+    <p><a href="{{ url_for('public.terminos') }}">Términos y reembolsos</a> <a href="{{ url_for('public.privacidad') }}">Privacidad</a></p>
+  </footer>
+</body>
+</html>

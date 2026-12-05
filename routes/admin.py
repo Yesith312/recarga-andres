@@ -1,0 +1,125 @@
+import re
+
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
+
+import db
+from security import clave_correcta, limite, solo_admin
+
+bp = Blueprint("admin", __name__)
+
+# De qué estado se puede pasar a cuál
+TRANSICIONES = {
+    "pendiente": ["revision", "rechazado"],
+    "revision": ["procesando", "pendiente", "rechazado", "reembolsado"],
+    "procesando": ["entregado", "reembolsado"],
+    "entregado": ["reembolsado"],
+    "rechazado": ["pendiente"],
+    "reembolsado": [],
+}
+
+
+@bp.route("/entrar", methods=["GET", "POST"])
+@limite("entrar", 5, 900)
+def entrar():
+    configurada = len(current_app.config["ADMIN_PASSWORD"]) >= 10
+    if request.method == "POST":
+        if clave_correcta(request.form.get("clave", ""), current_app.config["ADMIN_PASSWORD"]):
+            session.clear()
+            session.permanent = True
+            session["admin"] = True
+            return redirect(url_for("admin.pedidos"))
+        flash("Contraseña incorrecta.", "error")
+    return render_template("admin/entrar.html", configurada=configurada)
+
+
+@bp.post("/salir")
+def salir():
+    session.clear()
+    return redirect(url_for("admin.entrar"))
+
+
+@bp.get("/")
+@solo_admin
+def pedidos():
+    filtro = request.args.get("estado", "")
+    base = ("SELECT p.*, (SELECT COUNT(*) FROM pedidos o WHERE o.referencia = p.referencia"
+            " AND p.referencia <> '') AS repetida FROM pedidos p")
+    if filtro in TRANSICIONES:
+        lista = db.todos(base + " WHERE p.estado = ? ORDER BY p.id DESC LIMIT 200", (filtro,))
+    else:
+        lista = db.todos(base + " ORDER BY p.id DESC LIMIT 200")
+    resumen = db.uno(
+        "SELECT COUNT(*) AS n, COALESCE(SUM(precio), 0) AS ventas, COALESCE(SUM(precio - costo), 0) AS margen"
+        " FROM pedidos WHERE estado = 'entregado'"
+    )
+    por_atender = db.uno("SELECT COUNT(*) AS n FROM pedidos WHERE estado IN ('revision', 'procesando')")["n"]
+    return render_template("admin/pedidos.html", pedidos=lista, filtro=filtro, resumen=resumen,
+                           por_atender=por_atender, transiciones=TRANSICIONES)
+
+
+@bp.post("/pedidos/<int:pid>")
+@solo_admin
+def actualizar(pid):
+    pedido = db.uno("SELECT * FROM pedidos WHERE id = ?", (pid,))
+    if not pedido:
+        abort(404)
+    nuevo = request.form.get("estado", "")
+    if nuevo not in TRANSICIONES[pedido["estado"]]:
+        flash("Ese cambio de estado no está permitido. Recarga la lista.", "error")
+    else:
+        db.ejecutar(
+            "UPDATE pedidos SET estado = ?, nota = ?, actualizado = ? WHERE id = ? AND estado = ?",
+            (nuevo, request.form.get("nota", "").strip()[:200], db.ahora(), pid, pedido["estado"]),
+        )
+        db.guardar()
+        flash(f"Pedido {pedido['codigo']} actualizado.", "ok")
+    return redirect(url_for("admin.pedidos"))
+
+
+def entero(nombre, minimo=1, maximo=10_000_000):
+    valor = request.form.get(nombre, "").strip()
+    if re.fullmatch(r"[0-9]{1,8}", valor) and minimo <= int(valor) <= maximo:
+        return int(valor)
+    return None
+
+
+@bp.route("/paquetes", methods=["GET", "POST"])
+@solo_admin
+def paquetes():
+    if request.method == "POST":
+        nombre = request.form.get("nombre", "").strip()[:40]
+        diamantes, precio, costo = entero("diamantes", 0), entero("precio"), entero("costo", 0)
+        marcas = (int("destacado" in request.form), int("activo" in request.form))
+        if not nombre or None in (diamantes, precio, costo):
+            flash("Revisa el nombre y los números (sin puntos ni signos).", "error")
+        else:
+            campos = (nombre, diamantes, precio, costo, *marcas)
+            pid = entero("id")
+            if pid:
+                db.ejecutar("UPDATE paquetes SET nombre=?, diamantes=?, precio=?, costo=?, destacado=?,"
+                            " activo=? WHERE id=?", (*campos, pid))
+            else:
+                db.ejecutar("INSERT INTO paquetes (nombre, diamantes, precio, costo, destacado, activo)"
+                            " VALUES (?,?,?,?,?,?)", campos)
+            db.guardar()
+            flash("Paquete guardado.", "ok")
+        return redirect(url_for("admin.paquetes"))
+    return render_template("admin/paquetes.html",
+                           paquetes=db.todos("SELECT * FROM paquetes ORDER BY diamantes, id"))
+
+
+@bp.route("/ajustes", methods=["GET", "POST"])
+@solo_admin
+def ajustes():
+    if request.method == "POST":
+        valores = {k: re.sub(r"[\s\-]", "", request.form.get(k, "")) for k in ("whatsapp", "nequi", "daviplata")}
+        if any(v and not re.fullmatch(r"3[0-9]{9}", v) for v in valores.values()):
+            flash("Los números deben ser celulares colombianos de 10 dígitos (sin +57).", "error")
+        else:
+            valores["titular"] = request.form.get("titular", "").strip()[:60]
+            for clave, valor in valores.items():
+                db.ejecutar("UPDATE ajustes SET valor = ? WHERE clave = ?", (valor, clave))
+            db.guardar()
+            flash("Datos guardados.", "ok")
+        return redirect(url_for("admin.ajustes"))
+    return render_template("admin/ajustes.html", a=db.ajustes())

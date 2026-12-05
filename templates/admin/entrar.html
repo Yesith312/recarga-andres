@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar al panel | Recarga Andrés{% endblock %}
+{% block contenido %}
+<section class="hoja">
+  <h1>Panel de Andrés</h1>
+  {% if not configurada %}<p class="aviso aviso-error">Configura la variable ADMIN_PASSWORD (mínimo 10 caracteres) para poder entrar.</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <div class="campo"><label for="clave">Contraseña</label><input type="password" id="clave" name="clave" required autocomplete="current-password"></div>
+    <button class="boton">Entrar</button>
+  </form>
+</section>
+{% endblock %}

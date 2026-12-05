@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block titulo %}Recarga Andrés | Diamantes para Free Fire en Colombia{% endblock %}
+{% block contenido %}
+<section class="portada">
+  <div>
+    <h1>Diamantes directo a tu ID</h1>
+    <p>Elige el paquete, escribe tu ID de jugador y paga con Nequi o Daviplata. Nunca te pedimos la contraseña.</p>
+    <a class="boton" href="#tienda">Elegir mis diamantes</a>
+  </div>
+  <img class="gema" src="{{ url_for('static', filename='img/gema.svg') }}" alt="" width="460" height="420">
+</section>
+
+<form id="tienda" class="tienda" method="post" action="{{ url_for('public.crear_pedido') }}" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf() }}">
+  {% if errores %}<p class="aviso aviso-error" role="alert">Falta corregir algunos datos. Revisa lo marcado abajo.</p>{% endif %}
+  {% if not metodos %}<p class="aviso aviso-error">La tienda todavía no está recibiendo pedidos. Vuelve pronto.</p>{% endif %}
+
+  <fieldset class="paso">
+    <legend><b>1</b> Elige tu paquete</legend>
+    {% if errores.paquete %}<p class="error">{{ errores.paquete }}</p>{% endif %}
+    <div class="paquetes">
+      {% for p in paquetes %}
+      <label class="paquete">
+        <input type="radio" name="paquete" value="{{ p.id }}" data-nombre="{{ p.nombre }}" data-precio="{{ p.precio|pesos }}" {% if datos.paquete == p.id|string %}checked{% endif %}>
+        <span class="caja">
+          {% if p.destacado %}<em>Recomendado</em>{% endif %}
+          <span class="gemas" aria-hidden="true">{% for i in range([loop.index, 6]|min) %}<img src="{{ url_for('static', filename='img/mini.svg') }}" alt="">{% endfor %}</span>
+          <strong>{{ p.nombre }}</strong>
+          <span class="precio">{{ p.precio|pesos }}</span>
+        </span>
+      </label>
+      {% else %}
+      <p>No hay paquetes disponibles por ahora.</p>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="paso">
+    <legend><b>2</b> Escribe tus datos</legend>
+    <div class="campos">
+      {% for campo, etiqueta, ayuda, modo, largo in [
+        ('jugador_id', 'ID de jugador', 'Está en tu perfil, debajo de tu nombre. Región Latinoamérica.', 'numeric', 15),
+        ('apodo', 'Nombre en el juego', 'Nos ayuda a confirmar que es tu cuenta.', 'text', 30),
+        ('whatsapp', 'Tu WhatsApp', 'Solo para avisarte sobre este pedido.', 'tel', 17)] %}
+      <div class="campo">
+        <label for="{{ campo }}">{{ etiqueta }}</label>
+        <input id="{{ campo }}" name="{{ campo }}" inputmode="{{ modo }}" maxlength="{{ largo }}" value="{{ datos.get(campo, '') }}" required {% if errores.get(campo) %}aria-invalid="true"{% endif %}>
+        <small {% if errores.get(campo) %}class="error"{% endif %}>{{ errores.get(campo) or ayuda }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+
+  <fieldset class="paso">
+    <legend><b>3</b> Elige cómo pagar</legend>
+    {% if errores.metodo %}<p class="error">{{ errores.metodo }}</p>{% endif %}
+    <div class="metodos">
+      {% for clave, nombre in metodos.items() %}
+      <label><input type="radio" name="metodo" value="{{ clave }}" {% if datos.metodo == clave or metodos|length == 1 %}checked{% endif %}> <span>{{ nombre }}</span></label>
+      {% endfor %}
+    </div>
+    <label class="acepto"><input type="checkbox" name="acepto" value="si" {% if datos.acepto %}checked{% endif %}>
+      <span>Revisé mi ID y acepto los <a href="{{ url_for('public.terminos') }}">términos</a> y la <a href="{{ url_for('public.privacidad') }}">política de privacidad</a>.</span></label>
+    {% if errores.acepto %}<p class="error">{{ errores.acepto }}</p>{% endif %}
+  </fieldset>
+
+  <div class="resumen">
+    <p aria-live="polite"><span id="r-nombre">Elige un paquete</span><strong id="r-precio"></strong></p>
+    <button class="boton" {% if not metodos or not paquetes %}disabled{% endif %}>Crear pedido</button>
+  </div>
+</form>
+
+<section class="dudas">
+  <h2>Preguntas frecuentes</h2>
+  <details><summary>¿Dónde encuentro mi ID?</summary><p>Abre el juego y toca tu avatar, arriba a la izquierda. El número que aparece en tu perfil es tu ID.</p></details>
+  <details><summary>¿Cuánto se demora?</summary><p>Primero verificamos tu pago y luego hacemos la recarga a mano. Puedes ver el estado en "Mi pedido".</p></details>
+  <details><summary>¿Necesitan mi contraseña?</summary><p>No. Solo el ID. Si alguien te la pide a nombre nuestro, no la entregues.</p></details>
+  <details><summary>¿Y si escribí mal el ID?</summary><p>Escríbenos de inmediato. Si los diamantes ya se entregaron al ID que escribiste, no es posible recuperarlos.</p></details>
+</section>
+{% endblock %}

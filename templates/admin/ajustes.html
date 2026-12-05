@@ -1,0 +1,14 @@
+{% extends "admin/base_admin.html" %}
+{% block contenido %}
+<section class="hoja">
+  <h1>Datos de pago y soporte</h1>
+  <p>La tienda recibe pedidos cuando hay un WhatsApp y al menos Nequi o Daviplata.</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    {% for k, t in [('whatsapp','WhatsApp de soporte'),('nequi','Número Nequi'),('daviplata','Número Daviplata'),('titular','Nombre del titular')] %}
+    <div class="campo"><label for="{{ k }}">{{ t }}</label><input id="{{ k }}" name="{{ k }}" value="{{ a.get(k, '') }}" maxlength="60"></div>
+    {% endfor %}
+    <button class="boton">Guardar datos</button>
+  </form>
+</section>
+{% endblock %}
