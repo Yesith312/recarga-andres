@@ -18,7 +18,8 @@
     <header><strong>{{ p.codigo }}</strong> <span class="estado estado-{{ p.estado }}">{{ ESTADOS[p.estado] }}</span></header>
     <p>{{ p.paquete_nombre }} por {{ p.precio|pesos }} ({{ p.metodo|capitalize }}), {{ p.creado|fecha }}</p>
     <p>ID <b id="id{{ p.id }}">{{ p.jugador_id }}</b> <button type="button" class="boton-suave" data-copiar="id{{ p.id }}">Copiar ID</button> {{ p.apodo }}</p>
-    <p>WhatsApp <a href="https://wa.me/57{{ p.whatsapp }}" target="_blank" rel="noopener noreferrer">{{ p.whatsapp }}</a>. Referencia: {{ p.referencia or 'sin reportar' }}</p>
+    {% if not p.verificado %}<p class="error">Cuenta sin verificación automática: confirma el nombre antes de recargar.</p>{% endif %}
+    <p>{% if p.correo %}Correo <a href="mailto:{{ p.correo|urlencode }}?subject={{ ('Pedido ' ~ p.codigo)|urlencode }}">{{ p.correo }}</a>{% else %}WhatsApp {{ p.whatsapp }}{% endif %}. Referencia: {{ p.referencia or 'sin reportar' }}</p>
     {% if p.repetida > 1 %}<p class="error">Esta referencia aparece en {{ p.repetida }} pedidos. Revisa posible fraude.</p>{% endif %}
     {% if transiciones[p.estado] %}
     <form method="post" action="{{ url_for('admin.actualizar', pid=p.id) }}" class="linea">

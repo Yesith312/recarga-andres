@@ -1,0 +1,15 @@
+{% extends "admin/base_admin.html" %}
+{% block contenido %}
+<section class="hoja ancha">
+  <h1>Chat #{{ chat.id }}</h1>
+  <ol class="hilo">{% for m in mensajes %}<li class="de-{{ m.autor }}"><b>{{ m.autor|capitalize }}:</b> {{ m.texto }}</li>{% endfor %}</ol>
+  <p><a class="boton-suave" href="{{ url_for('admin.chat', cid=chat.id) }}">Ver mensajes nuevos</a></p>
+  {% if chat.estado == 'humano' %}
+  <form method="post"><input type="hidden" name="csrf" value="{{ csrf() }}">
+    <div class="campo"><label for="texto">Tu respuesta</label><textarea id="texto" name="texto" rows="3" maxlength="500"></textarea></div>
+    <button class="boton" name="accion" value="responder">Responder</button>
+    <button class="boton-suave" name="accion" value="cerrar">Cerrar chat</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

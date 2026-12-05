@@ -1,0 +1,28 @@
+"""Textos de preguntas frecuentes (los usan la portada, la página de preguntas y el bot)."""
+
+PREGUNTAS = [
+    ("id", "¿Dónde encuentro el ID de mi cuenta?",
+     "Abre Free Fire y toca tu avatar o tu nombre en la esquina superior izquierda del lobby. En la ventana de tu perfil verás un número debajo de tu nombre: ese es tu ID. Junto a él suele haber un botón para copiarlo. Pégalo tal cual en la casilla de la tienda, sin espacios ni letras. No confundas el ID con tu nombre: el nombre se puede cambiar, el ID identifica tu cuenta."),
+    ("verificar", "¿Cómo funciona la verificación de la cuenta?",
+     "Cuando escribes tu ID y tocas \"Verificar cuenta\", consultamos un servicio externo llamado SiamBhau que devuelve datos públicos del perfil, como el nombre y el nivel. Revisa que sean los tuyos y confirma. Si el nombre no es el tuyo, corrige el ID. Si el servicio no está disponible, la tienda te lo dirá y podrás continuar confirmando tu ID bajo tu responsabilidad."),
+    ("tiempo", "¿Cuánto se demora mi recarga?",
+     "El pedido pasa por tres momentos: esperando tu pago, verificando el pago y recargando. La verificación y la recarga las hace una persona, así que el tiempo depende del horario y de cuántos pedidos haya. Puedes consultar el avance en \"Mi pedido\" con tu código. Si ves que tarda más de lo esperado, escribe a soporte desde el botón del chat."),
+    ("pago", "¿Cómo pago mi pedido?",
+     "Al crear el pedido verás el valor exacto y el número de Nequi o Daviplata disponible. Antes de enviar el dinero confirma que el nombre del titular coincida con el que muestra la página. Después de pagar, copia la referencia del comprobante y repórtala en la misma página del pedido. La recarga empieza cuando confirmamos que el dinero llegó; un pantallazo por sí solo no basta."),
+    ("clave", "¿Necesitan la contraseña de mi cuenta?",
+     "No. Para recargar basta con el ID. Nunca te pediremos contraseña, códigos de verificación ni acceso a tu cuenta de Google, Facebook u otra red. Si alguien te los pide diciendo que es de Recarga Andrés, no los entregues y avísanos por soporte."),
+    ("error", "¿Qué pasa si escribí mal el ID?",
+     "Escríbenos de inmediato con tu código de pedido. Si todavía no hemos entregado la recarga, podemos revisar el caso. Si ya se entregó al ID que confirmaste, no es posible moverla a otra cuenta. Por eso la tienda te muestra el nombre del perfil y te pide confirmarlo antes de crear el pedido."),
+    ("pase", "¿Cómo se entrega el Pase Booyah?",
+     "El pase se entrega como regalo dentro del juego. Según tu cuenta, puede que necesites aceptar una solicitud de amistad y esperar el tiempo que el juego exija antes de poder recibir regalos. El pase corresponde a la temporada vigente. Si ya lo tienes activo, no lo compres de nuevo. Antes de pagar puedes preguntar en soporte cómo será la entrega."),
+    ("reembolso", "¿Puedo pedir un reembolso?",
+     "Si recibimos tu pago y no podemos entregar lo que compraste, te devolvemos el dinero. Una recarga o un objeto ya entregado en la cuenta que confirmaste no se puede retirar. Cada caso se revisa con el código del pedido y la referencia del pago. Los derechos que te da la ley colombiana de protección al consumidor se mantienen."),
+    ("seguimiento", "¿Cómo consulto el estado de mi pedido?",
+     "Entra a \"Mi pedido\" en el menú y escribe el código que empieza por RA-. Verás el estado actual y cualquier mensaje que te hayamos dejado. Guarda ese código en tus notas o toma una captura apenas crees el pedido. También puedes escribirlo en el chat de soporte y el asistente te dirá en qué va."),
+    ("correo", "¿Para qué piden mi correo?",
+     "Lo usamos para poder contactarte sobre tu pedido, por ejemplo si hay un problema con el pago o con la entrega. Revisa que esté bien escrito y mira también la carpeta de correo no deseado. No lo vendemos ni lo usamos para enviarte publicidad."),
+    ("menores", "¿Puede comprar un menor de edad?",
+     "Solo con permiso de su madre, padre o acudiente. Quien paga debe estar de acuerdo con la compra y con estas condiciones. Si un adulto detecta una compra hecha sin permiso, puede escribirnos con el código del pedido para revisar el caso."),
+    ("oficial", "¿Son una tienda oficial de Garena?",
+     "No. Recarga Andrés es una tienda independiente que no está afiliada, patrocinada ni avalada por Garena. Free Fire y sus nombres son marcas de sus respectivos dueños."),
+]

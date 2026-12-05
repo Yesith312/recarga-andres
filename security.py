@@ -59,12 +59,12 @@ def solo_admin(vista):
 
 def cabeceras(respuesta):
     respuesta.headers["Content-Security-Policy"] = (
-        "default-src 'self'; style-src 'self' https://fonts.googleapis.com; "
+        "default-src 'self'; connect-src 'self'; style-src 'self' https://fonts.googleapis.com; "
         "font-src https://fonts.gstatic.com; img-src 'self' data:; "
         "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
     )
     respuesta.headers["X-Content-Type-Options"] = "nosniff"
     respuesta.headers["Referrer-Policy"] = "same-origin"
-    if request.path.startswith(("/admin", "/pedido")):
+    if request.path.startswith(("/admin", "/pedido", "/soporte", "/verificar")):
         respuesta.headers["Cache-Control"] = "no-store"
     return respuesta

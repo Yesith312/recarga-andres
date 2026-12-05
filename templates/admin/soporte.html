@@ -1,0 +1,14 @@
+{% extends "admin/base_admin.html" %}
+{% block contenido %}
+<section class="panel">
+  <h1>Chats de soporte</h1>
+  <p>Aquí llegan los chats que el asistente pasó a una persona. Recarga la página para ver los nuevos.</p>
+  {% for c in chats %}
+  <article class="pedido">
+    <p><strong>Chat #{{ c.id }}</strong>, {{ c.actualizado|fecha }} {% if c.ultimo_autor != 'soporte' %}<span class="estado">Por responder</span>{% endif %}</p>
+    <p>{{ c.ultimo or 'Pidió hablar con una persona.' }}</p>
+    <a class="boton-suave" href="{{ url_for('admin.chat', cid=c.id) }}">Abrir chat</a>
+  </article>
+  {% else %}<p>No hay chats abiertos.</p>{% endfor %}
+</section>
+{% endblock %}

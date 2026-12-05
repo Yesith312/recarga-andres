@@ -10,7 +10,9 @@
   <dl>
     <dt>Paquete</dt><dd>{{ p.paquete_nombre }}</dd>
     <dt>Total</dt><dd>{{ p.precio|pesos }}</dd>
-    <dt>ID de jugador</dt><dd>{{ p.jugador_id }} ({{ p.apodo }})</dd>
+    <dt>ID de la cuenta</dt><dd>{{ p.jugador_id }}</dd>
+    <dt>Cuenta</dt><dd>{{ p.apodo if p.verificado else 'Confirmada por ti, sin verificación automática' }}</dd>
+    <dt>Correo</dt><dd>{{ p.correo }}</dd>
     <dt>Creado</dt><dd>{{ p.creado|fecha }}</dd>
   </dl>
   {% if p.estado == 'pendiente' %}
@@ -30,7 +32,7 @@
   {% endif %}
   <p class="acciones">
     <a class="boton-suave" href="{{ url_for('public.ver_pedido', codigo=p.codigo) }}">Actualizar estado</a>
-    {% if enlace %}<a class="boton-suave" href="{{ enlace }}" rel="noopener noreferrer" target="_blank">Escribir por WhatsApp</a>{% endif %}
+    {% if enlace %}<a class="boton-suave" href="{{ enlace }}" rel="noopener noreferrer" target="_blank">WhatsApp de soporte</a>{% endif %}
   </p>
 </section>
 {% endblock %}

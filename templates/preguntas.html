@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Preguntas frecuentes | Recarga Andrés{% endblock %}
+{% block contenido %}
+<section class="dudas hoja ancha">
+  <h1>Preguntas frecuentes</h1>
+  {% for clave, pregunta, respuesta in preguntas %}<details id="{{ clave }}"><summary>{{ pregunta }}</summary><p>{{ respuesta }}</p></details>{% endfor %}
+  <h2>¿No está tu pregunta?</h2>
+  <p><button type="button" class="boton" data-abrir-chat>Abrir soporte</button></p>
+</section>
+{% endblock %}

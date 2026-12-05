@@ -1,0 +1,22 @@
+[hidden] { display: none !important; }
+.flotante { position: fixed; right: 16px; bottom: 96px; z-index: 5; display: flex; align-items: center; gap: 8px; border: 0; cursor: pointer; background: #25d366; color: #06280f; font: 700 1rem "Figtree", sans-serif; padding: 12px 18px; border-radius: 99px; box-shadow: 0 6px 22px #0008; }
+.chat { position: fixed; right: 16px; bottom: 16px; z-index: 10; display: flex; flex-direction: column; width: min(390px, calc(100% - 32px)); height: min(580px, calc(100dvh - 32px)); background: var(--panel); border: 1px solid var(--linea); border-radius: 20px; overflow: hidden; box-shadow: 0 18px 50px #000a; }
+.chat header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; background: #0f0930; padding: 12px 14px; }
+.chat header span { font-size: .85rem; color: var(--tenue); }
+.chat header button { margin-left: auto; }
+.chat ol { flex: 1; overflow-y: auto; list-style: none; margin: 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.chat li { max-width: 85%; padding: 9px 13px; border-radius: 14px 14px 14px 3px; background: #150d3b; font-size: .95rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.chat li.de-cliente { align-self: flex-end; background: var(--sol); color: #241400; border-radius: 14px 14px 3px 14px; }
+.chat li.de-soporte { background: var(--gema); color: var(--fondo); }
+.chat-acciones { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 12px; }
+.whatsapp { border-color: #25d366; color: #7dffaa; }
+.chat form { display: flex; gap: 8px; padding: 12px; }
+.chat form input { flex: 1; }
+.chat form .boton { padding: 10px 14px; }
+.hilo { list-style: none; padding: 0; }
+.hilo li { background: #150d3b; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; overflow-wrap: anywhere; }
+.hilo li.de-cliente { border-left: 4px solid var(--sol); }
+.hilo li.de-soporte { border-left: 4px solid var(--gema); }
+textarea { width: 100%; background: #150d3b; color: var(--texto); border: 2px solid var(--linea); border-radius: 10px; padding: 12px; font: inherit; }
+@media (max-width: 760px) { .flotante span { display: none; } .flotante { padding: 13px; } }
+.hoja.ancha { max-width: 820px; margin: 24px auto; }

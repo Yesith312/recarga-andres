@@ -31,3 +31,22 @@ CREATE TABLE IF NOT EXISTS ajustes (
     clave TEXT PRIMARY KEY,
     valor TEXT NOT NULL
 )
+;
+
+CREATE TABLE IF NOT EXISTS chats (
+    id {pk},
+    token TEXT NOT NULL UNIQUE,
+    estado TEXT NOT NULL DEFAULT 'bot',
+    creado TEXT NOT NULL,
+    actualizado TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS mensajes (
+    id {pk},
+    chat_id INTEGER NOT NULL,
+    autor TEXT NOT NULL,
+    texto TEXT NOT NULL,
+    creado TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_mensajes_chat ON mensajes (chat_id)

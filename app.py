@@ -8,6 +8,7 @@ import security
 from config import Config
 from routes.admin import bp as admin_bp
 from routes.public import bp as public_bp
+from routes.support import bp as support_bp
 
 ESTADOS = {
     "pendiente": "Esperando pago",
@@ -42,6 +43,7 @@ def create_app(extra=None):
     app.jinja_env.globals.update(csrf=security.token_csrf, ESTADOS=ESTADOS)
 
     app.register_blueprint(public_bp)
+    app.register_blueprint(support_bp)
     app.register_blueprint(admin_bp, url_prefix="/admin")
 
     mensajes = {

@@ -16,6 +16,10 @@ class Config:
         if on_render and not self.DATABASE_URL:
             raise RuntimeError("Falta DATABASE_URL (conecta la base de datos de Render)")
         self.SQLITE_PATH = os.environ.get("SQLITE_PATH", "recarga.db")
+        self.SIAMBHAU_KEY = os.environ.get("SIAMBHAU_KEY", "").strip()
+        self.SIAMBHAU_URL = os.environ.get("SIAMBHAU_URL", "http://siambhau69.eu.cc")
+        regiones = os.environ.get("SIAMBHAU_REGIONS", "SAC,US,NA")
+        self.SIAMBHAU_REGIONS = [r.strip().upper() for r in regiones.split(",") if r.strip()]
         self.SESSION_COOKIE_HTTPONLY = True
         self.SESSION_COOKIE_SAMESITE = "Lax"
         self.SESSION_COOKIE_SECURE = on_render

@@ -10,6 +10,23 @@ Tienda de recargas de diamantes (Flask + PostgreSQL). Los pagos se verifican y l
 5. En **Pagos** pon tu WhatsApp, Nequi y/o Daviplata. Hasta entonces la tienda no recibe pedidos.
 6. En **Paquetes** revisa precios y costos.
 
+## Versión 2
+- **Verificación de cuenta:** en Render > servicio > Environment agrega `SIAMBHAU_KEY` con tu clave. Sin clave, el cliente confirma su ID a mano y el pedido queda marcado.
+  `SIAMBHAU_REGIONS` (opcional) son las regiones que se consultan; por defecto `SAC,US,NA`.
+- **Pase Booyah:** aparece como "Pronto" hasta que le pongas precio en el panel > Paquetes.
+- **Soporte:** los chats que el bot pasa a una persona llegan al panel > Soporte (recarga para ver nuevos).
+- **Correo:** se guarda para contactar al cliente; la web no envía correos automáticos.
+
+## Actualizar desde la versión 1 (Termux)
+    cd ~
+    unzip -o ~/storage/downloads/recarga-andres-v2.zip
+    cd recarga-andres
+    git add .
+    git commit -m "Version 2"
+    git push
+
+La base de datos se actualiza sola y conserva pedidos y precios.
+
 ## Plan gratis de Render (importante)
 - La web se duerme tras 15 minutos sin visitas y tarda cerca de 1 minuto en despertar.
 - La base de datos gratis **vence a los 30 días**; hay 14 días para pasarla a pago antes de que se borre. No tiene copias de seguridad.

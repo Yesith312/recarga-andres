@@ -3,9 +3,10 @@
 {% block contenido %}
 <section class="portada">
   <div>
-    <h1>Diamantes directo a tu ID</h1>
-    <p>Elige el paquete, escribe tu ID de jugador y paga con Nequi o Daviplata. Nunca te pedimos la contraseña.</p>
-    <a class="boton" href="#tienda">Elegir mis diamantes</a>
+    <h1>Diamantes directo a tu Cuenta</h1>
+    <p>Elige diamantes u objetos, verifica tu cuenta con tu ID y paga con Nequi o Daviplata. Nunca te pedimos la contraseña.</p>
+    <a class="boton" href="#tienda">Elegir mi recarga</a>
+    <a class="boton-suave grande" href="{{ url_for('public.preguntas') }}">Preguntas frecuentes</a>
   </div>
   <img class="gema" src="{{ url_for('static', filename='img/gema.svg') }}" alt="" width="460" height="420">
 </section>
@@ -16,38 +17,51 @@
   {% if not metodos %}<p class="aviso aviso-error">La tienda todavía no está recibiendo pedidos. Vuelve pronto.</p>{% endif %}
 
   <fieldset class="paso">
-    <legend><b>1</b> Elige tu paquete</legend>
+    <legend><b>1</b> Elige qué quieres</legend>
     {% if errores.paquete %}<p class="error">{{ errores.paquete }}</p>{% endif %}
+    {% for clave, titulo, lista in grupos %}
+    <h2 id="{{ clave }}" class="categoria">{{ titulo }}</h2>
     <div class="paquetes">
-      {% for p in paquetes %}
+      {% for p in lista %}
       <label class="paquete">
-        <input type="radio" name="paquete" value="{{ p.id }}" data-nombre="{{ p.nombre }}" data-precio="{{ p.precio|pesos }}" {% if datos.paquete == p.id|string %}checked{% endif %}>
+        <input type="radio" name="paquete" value="{{ p.id }}" data-nombre="{{ p.nombre }}" data-precio="{{ p.precio|pesos }}" {% if datos.paquete == p.id|string %}checked{% endif %} {% if not p.precio %}disabled{% endif %}>
         <span class="caja">
           {% if p.destacado %}<em>Recomendado</em>{% endif %}
-          <span class="gemas" aria-hidden="true">{% for i in range([loop.index, 6]|min) %}<img src="{{ url_for('static', filename='img/mini.svg') }}" alt="">{% endfor %}</span>
+          <span class="gemas" aria-hidden="true">{% if clave == 'objetos' %}<img class="pase" src="{{ url_for('static', filename='img/pase.svg') }}" alt="">{% else %}{% for i in range([loop.index, 6]|min) %}<img src="{{ url_for('static', filename='img/mini.svg') }}" alt="">{% endfor %}{% endif %}</span>
           <strong>{{ p.nombre }}</strong>
-          <span class="precio">{{ p.precio|pesos }}</span>
+          {% if p.descripcion %}<small>{{ p.descripcion }}</small>{% endif %}
+          <span class="precio">{{ p.precio|pesos if p.precio else 'Pronto' }}</span>
         </span>
       </label>
       {% else %}
-      <p>No hay paquetes disponibles por ahora.</p>
+      <p>No hay productos en esta categoría por ahora.</p>
       {% endfor %}
     </div>
+    {% endfor %}
   </fieldset>
 
   <fieldset class="paso">
-    <legend><b>2</b> Escribe tus datos</legend>
-    <div class="campos">
-      {% for campo, etiqueta, ayuda, modo, largo in [
-        ('jugador_id', 'ID de jugador', 'Está en tu perfil, debajo de tu nombre. Región Latinoamérica.', 'numeric', 15),
-        ('apodo', 'Nombre en el juego', 'Nos ayuda a confirmar que es tu cuenta.', 'text', 30),
-        ('whatsapp', 'Tu WhatsApp', 'Solo para avisarte sobre este pedido.', 'tel', 17)] %}
+    <legend><b>2</b> Verifica tu cuenta</legend>
+    <div class="verificar">
       <div class="campo">
-        <label for="{{ campo }}">{{ etiqueta }}</label>
-        <input id="{{ campo }}" name="{{ campo }}" inputmode="{{ modo }}" maxlength="{{ largo }}" value="{{ datos.get(campo, '') }}" required {% if errores.get(campo) %}aria-invalid="true"{% endif %}>
-        <small {% if errores.get(campo) %}class="error"{% endif %}>{{ errores.get(campo) or ayuda }}</small>
+        <label for="jugador_id">ID de tu cuenta</label>
+        <input id="jugador_id" name="jugador_id" inputmode="numeric" maxlength="15" value="{{ datos.get('jugador_id', '') }}" required>
+        <small {% if errores.jugador_id %}class="error"{% endif %}>{{ errores.jugador_id or 'Está en tu perfil dentro del juego. Región Latinoamérica.' }}</small>
       </div>
-      {% endfor %}
+      <button type="button" id="verificar" class="boton">Verificar cuenta</button>
+    </div>
+    <input type="hidden" name="verificacion" id="verificacion">
+    <div id="cuenta" class="cuenta" aria-live="polite" hidden>
+      <p id="cuenta-nombre"></p>
+      <p id="cuenta-detalle"></p>
+      <label class="acepto" id="cuenta-confirmar"><input type="checkbox" name="confirmo" id="confirmo" value="si"> <span id="confirmo-texto"></span></label>
+    </div>
+    {% if errores.verificacion %}<p class="error">{{ errores.verificacion }}</p>{% endif %}
+    <noscript><p class="error">Activa JavaScript para verificar tu cuenta.</p></noscript>
+    <div class="campo correo">
+      <label for="correo">Correo electrónico</label>
+      <input id="correo" name="correo" type="email" maxlength="100" autocomplete="email" value="{{ datos.get('correo', '') }}" required>
+      <small {% if errores.correo %}class="error"{% endif %}>{{ errores.correo or 'Para contactarte sobre este pedido.' }}</small>
     </div>
   </fieldset>
 
@@ -72,9 +86,7 @@
 
 <section class="dudas">
   <h2>Preguntas frecuentes</h2>
-  <details><summary>¿Dónde encuentro mi ID?</summary><p>Abre el juego y toca tu avatar, arriba a la izquierda. El número que aparece en tu perfil es tu ID.</p></details>
-  <details><summary>¿Cuánto se demora?</summary><p>Primero verificamos tu pago y luego hacemos la recarga a mano. Puedes ver el estado en "Mi pedido".</p></details>
-  <details><summary>¿Necesitan mi contraseña?</summary><p>No. Solo el ID. Si alguien te la pide a nombre nuestro, no la entregues.</p></details>
-  <details><summary>¿Y si escribí mal el ID?</summary><p>Escríbenos de inmediato. Si los diamantes ya se entregaron al ID que escribiste, no es posible recuperarlos.</p></details>
+  {% for clave, pregunta, respuesta in preguntas %}<details><summary>{{ pregunta }}</summary><p>{{ respuesta }}</p></details>{% endfor %}
+  <p><a class="boton-suave grande" href="{{ url_for('public.preguntas') }}">Ver todas las preguntas</a></p>
 </section>
 {% endblock %}

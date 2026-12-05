@@ -37,3 +37,22 @@ summary { cursor: pointer; font-weight: 700; }
   .paquetes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .campos { grid-template-columns: 1fr; gap: 0; }
 }
+
+.barra nav a.destacado { border: 1px solid var(--sol); color: var(--sol); border-radius: 8px; padding: 6px 12px; }
+.boton-suave.grande { padding: 12px 20px; margin-left: 10px; font-size: 1rem; }
+.dudas .grande { margin-left: 0; }
+.categoria { margin: 8px 0 18px; scroll-margin-top: 20px; }
+.paquetes { margin-bottom: 28px; }
+.caja small { color: var(--tenue); font-size: .9rem; line-height: 1.4; }
+.caja .precio { margin-top: auto; }
+.paquete input:disabled + .caja { opacity: .65; cursor: not-allowed; border-style: dashed; }
+.gemas img.pase { width: 54px; margin: 0; }
+.verificar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 14px; max-width: 640px; }
+.verificar .campo { flex: 1 1 260px; }
+.verificar .boton { margin-top: 31px; }
+.cuenta { max-width: 640px; background: var(--panel); border: 2px solid var(--gema); border-radius: 22px 6px; padding: 4px 20px; margin-bottom: 20px; }
+#cuenta-nombre { font: 600 1.2rem var(--titulo); overflow-wrap: anywhere; }
+#cuenta-detalle { color: var(--tenue); }
+.correo { max-width: 420px; margin-top: 12px; }
+.dudas p { line-height: 1.7; }
+@media (max-width: 760px) { .verificar .boton { margin: 0 0 16px; } .boton-suave.grande { margin: 18px 0 0; display: table; } .dudas .grande { margin-top: 0; } }

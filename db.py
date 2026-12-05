@@ -67,6 +67,29 @@ def ahora():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+# columnas nuevas de la versión 2 (se agregan sin borrar datos)
+COLUMNAS_V2 = [
+    ("paquetes", "categoria", "TEXT NOT NULL DEFAULT 'diamantes'"),
+    ("paquetes", "descripcion", "TEXT NOT NULL DEFAULT ''"),
+    ("pedidos", "correo", "TEXT NOT NULL DEFAULT ''"),
+    ("pedidos", "verificado", "INTEGER NOT NULL DEFAULT 0"),
+]
+
+# precio 0 = se muestra como "Pronto" hasta que se le ponga precio en el panel
+OBJETOS_INICIALES = [
+    ("Pase Booyah", "Pase de la temporada vigente, entregado como regalo en el juego."),
+    ("Pase Booyah Premium Plus", "Versión Premium Plus del pase de la temporada vigente."),
+]
+
+
+def migrar():
+    for tabla, columna, tipo in COLUMNAS_V2:
+        if es_postgres():
+            ejecutar(f"ALTER TABLE {tabla} ADD COLUMN IF NOT EXISTS {columna} {tipo}")
+        elif columna not in [f["name"] for f in todos(f"PRAGMA table_info({tabla})")]:
+            ejecutar(f"ALTER TABLE {tabla} ADD COLUMN {columna} {tipo}")
+
+
 def iniciar_db():
     pk = "SERIAL PRIMARY KEY" if es_postgres() else "INTEGER PRIMARY KEY AUTOINCREMENT"
     with open(f"{current_app.root_path}/schema.sql", encoding="utf-8") as f:
@@ -74,6 +97,7 @@ def iniciar_db():
     for sentencia in esquema.split(";"):
         if sentencia.strip():
             ejecutar(sentencia)
+    migrar()
     if uno("SELECT COUNT(*) AS n FROM paquetes")["n"] == 0:
         for p in PAQUETES_INICIALES:
             ejecutar(
@@ -81,6 +105,11 @@ def iniciar_db():
             )
     for clave, valor in AJUSTES_INICIALES.items():
         ejecutar("INSERT INTO ajustes (clave, valor) VALUES (?,?) ON CONFLICT (clave) DO NOTHING", (clave, valor))
+    if not uno("SELECT valor FROM ajustes WHERE clave = 'objetos_v2'"):
+        for nombre, descripcion in OBJETOS_INICIALES:
+            ejecutar("INSERT INTO paquetes (nombre, diamantes, precio, costo, categoria, descripcion)"
+                     " VALUES (?, 0, 0, 0, 'objetos', ?)", (nombre, descripcion))
+        ejecutar("INSERT INTO ajustes (clave, valor) VALUES ('objetos_v2', '1')")
     guardar()
 
 

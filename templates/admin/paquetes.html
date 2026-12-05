@@ -1,20 +1,22 @@
 {% extends "admin/base_admin.html" %}
 {% block contenido %}
 <section class="panel">
-  <h1>Paquetes y precios</h1>
-  <p>El costo es lo que te cobra tu proveedor. Actualízalo cuando tengas tu precio de distribuidor.</p>
+  <h1>Productos y precios</h1>
+  <p>El costo es lo que te cobra tu proveedor. Actualízalo cuando tengas tu precio de distribuidor. Un producto con precio 0 se muestra como "Pronto" y no se puede comprar.</p>
   {% for p in paquetes|list + [none] %}
   <form method="post" class="pedido linea">
     <input type="hidden" name="csrf" value="{{ csrf() }}">
     <input type="hidden" name="id" value="{{ p.id if p else '' }}">
     {% if not p %}<h2>Paquete nuevo</h2>{% endif %}
     {% for k, t in [('nombre','Nombre'),('diamantes','Diamantes'),('precio','Precio de venta'),('costo','Costo')] %}
-    <label class="campo">{{ t }}<input name="{{ k }}" value="{{ p[k] if p else '' }}" required></label>
+    <label class="campo">{{ t }}<input name="{{ k }}" value="{{ p[k] if p else ('0' if k == 'diamantes' else '') }}" required></label>
     {% endfor %}
+    <label class="campo">Categoría<select name="categoria">{% for c in ['diamantes', 'objetos'] %}<option value="{{ c }}" {% if p and p.categoria == c %}selected{% endif %}>{{ c|capitalize }}</option>{% endfor %}</select></label>
+    <label class="campo">Descripción<input name="descripcion" maxlength="140" value="{{ p.descripcion if p else '' }}"></label>
     <label><input type="checkbox" name="destacado" {% if p and p.destacado %}checked{% endif %}> Recomendado</label>
     <label><input type="checkbox" name="activo" {% if not p or p.activo %}checked{% endif %}> Visible</label>
     <button class="boton">{{ 'Guardar' if p else 'Agregar' }}</button>
-    {% if p and p.precio <= p.costo %}<p class="error">Este precio no te deja ganancia.</p>{% endif %}
+    {% if p and p.precio and p.precio <= p.costo %}<p class="error">Este precio no te deja ganancia.</p>{% endif %}
   </form>
   {% endfor %}
 </section>
