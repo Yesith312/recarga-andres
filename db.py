@@ -14,7 +14,7 @@ PAQUETES_INICIALES = [
     ("5600 diamantes", 5600, 192000, 182400, 0),
 ]
 
-AJUSTES_INICIALES = {"whatsapp": "", "nequi": "", "daviplata": "", "titular": ""}
+AJUSTES_INICIALES = {"whatsapp": "", "nequi": "", "daviplata": "", "titular": "", "ia_info": ""}
 
 
 def es_postgres():

@@ -20,6 +20,9 @@ class Config:
         self.SIAMBHAU_URL = os.environ.get("SIAMBHAU_URL", "http://siambhau69.eu.cc")
         regiones = os.environ.get("SIAMBHAU_REGIONS", "SAC,US,NA")
         self.SIAMBHAU_REGIONS = [r.strip().upper() for r in regiones.split(",") if r.strip()]
+        self.GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+        self.GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
+        self.GEMINI_MAX_DIA = int(os.environ.get("GEMINI_MAX_DIA", "300"))
         self.SESSION_COOKIE_HTTPONLY = True
         self.SESSION_COOKIE_SAMESITE = "Lax"
         self.SESSION_COOKIE_SECURE = on_render

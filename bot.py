@@ -28,20 +28,32 @@ def normalizar(texto):
     return "".join(c for c in plano if unicodedata.category(c) != "Mn")
 
 
+def estado_de_pedido(texto):
+    """Si el texto trae un código RA-, devuelve la frase con su estado."""
+    codigo = re.search(r"\bra-[a-z0-9]{10}\b", normalizar(texto))
+    if not codigo:
+        return ""
+    pedido = db.uno("SELECT codigo, estado, paquete_nombre, nota FROM pedidos WHERE codigo = ?",
+                    (codigo.group().upper(),))
+    if not pedido:
+        return "No encontré ese código. Revísalo y escríbelo completo."
+    from app import ESTADOS
+    nota = f" Mensaje: {pedido['nota']}" if pedido["nota"] else ""
+    return f"Tu pedido {pedido['codigo']} ({pedido['paquete_nombre']}) está en: {ESTADOS[pedido['estado']]}.{nota}"
+
+
+def pide_persona(texto):
+    return bool(re.search(PIDE_PERSONA, normalizar(texto)))
+
+
 def responder(texto):
     """Devuelve (respuesta, pasar_a_persona)."""
     t = normalizar(texto)
     if re.search(PIDE_PERSONA, t):
         return "", True
-    codigo = re.search(r"\bra-[a-z0-9]{10}\b", t)
-    if codigo:
-        pedido = db.uno("SELECT codigo, estado, paquete_nombre, nota FROM pedidos WHERE codigo = ?",
-                        (codigo.group().upper(),))
-        if not pedido:
-            return "No encontré ese código. Revísalo y escríbelo completo.", False
-        from app import ESTADOS
-        nota = f" Mensaje: {pedido['nota']}" if pedido["nota"] else ""
-        return f"Tu pedido {pedido['codigo']} ({pedido['paquete_nombre']}) está en: {ESTADOS[pedido['estado']]}.{nota}", False
+    estado = estado_de_pedido(texto)
+    if estado:
+        return estado, False
     if re.search(r"precio|cuanto (vale|valen|cuesta|cuestan)", t):
         filas = db.todos("SELECT nombre, precio FROM paquetes WHERE activo = 1 AND precio > 0 ORDER BY categoria, precio")
         from app import pesos

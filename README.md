@@ -17,6 +17,12 @@ Tienda de recargas de diamantes (Flask + PostgreSQL). Los pagos se verifican y l
 - **Soporte:** los chats que el bot pasa a una persona llegan al panel > Soporte (recarga para ver nuevos).
 - **Correo:** se guarda para contactar al cliente; la web no envía correos automáticos.
 
+## Asistente con IA (versión 3)
+- En Render > Environment agrega `GEMINI_API_KEY`. Prueba en el panel > Asistente.
+- Opcionales: `GEMINI_MODEL` (por defecto `gemini-3.5-flash-lite`) y `GEMINI_MAX_DIA` (300).
+- Condiciones de Google: https://ai.google.dev/gemini-api/terms (exigen 18+ y no permiten apps a las que probablemente accedan menores).
+- Para actualizar usa los comandos de abajo cambiando el zip por `recarga-andres-v3.zip`.
+
 ## Actualizar desde la versión 1 (Termux)
     cd ~
     unzip -o ~/storage/downloads/recarga-andres-v2.zip

@@ -1,0 +1,15 @@
+{% extends "admin/base_admin.html" %}
+{% block contenido %}
+<section class="hoja ancha">
+  <h1>Asistente con IA</h1>
+  <p>{{ 'Clave configurada. Modelo: ' ~ modelo if activa else 'Sin clave: el chat usa las respuestas automáticas básicas.' }}</p>
+  <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf() }}">
+    <div class="campo"><label for="ia_info">Lo que el asistente debe saber</label>
+    <textarea id="ia_info" name="ia_info" rows="10" maxlength="4000" placeholder="Ejemplo: Atendemos de 9 a. m. a 8 p. m. El pase se entrega después de aceptar la amistad.">{{ info }}</textarea>
+    <small>Ya conoce tus productos, precios y preguntas frecuentes. No escribas claves ni datos privados.</small></div>
+    <button class="boton" name="accion" value="guardar">Guardar información</button>
+    <button class="boton-suave" name="accion" value="probar">Probar conexión</button>
+  </form>
+</section>
+{% endblock %}

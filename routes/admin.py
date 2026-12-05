@@ -3,6 +3,7 @@ import re
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 
 import db
+import ia
 from routes.support import agregar
 from security import clave_correcta, limite, solo_admin
 
@@ -157,3 +158,25 @@ def chat(cid):
         return redirect(url_for("admin.chat", cid=cid))
     mensajes = db.todos("SELECT * FROM mensajes WHERE chat_id = ? ORDER BY id", (cid,))
     return render_template("admin/chat.html", chat=actual, mensajes=mensajes)
+
+
+@bp.route("/asistente", methods=["GET", "POST"])
+@solo_admin
+def asistente():
+    if request.method == "POST":
+        if request.form.get("accion") == "probar":
+            if not ia.activa():
+                flash("Falta la variable GEMINI_API_KEY en Render.", "error")
+            else:
+                try:
+                    flash(f"La IA respondió: {ia.probar()[:200]}", "ok")
+                except ia.FalloIA as e:
+                    flash(f"No funcionó. {e}.", "error")
+        else:
+            db.ejecutar("UPDATE ajustes SET valor = ? WHERE clave = 'ia_info'",
+                        (request.form.get("ia_info", "").strip()[:4000],))
+            db.guardar()
+            flash("Información guardada.", "ok")
+        return redirect(url_for("admin.asistente"))
+    return render_template("admin/asistente.html", info=db.ajustes().get("ia_info", ""),
+                           activa=ia.activa(), modelo=current_app.config["GEMINI_MODEL"])

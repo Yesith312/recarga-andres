@@ -6,6 +6,7 @@ from flask import Blueprint, abort, request
 
 import bot
 import db
+import ia
 from security import limite
 
 bp = Blueprint("support", __name__, url_prefix="/soporte")
@@ -49,7 +50,7 @@ def vista(chat_id):
         propios = [m["texto"] for m in mensajes if m["autor"] == "cliente"][-4:]
         resumen = f"Hola, necesito soporte (chat #{chat['id']}). " + " | ".join(propios)
         enlace = f"https://wa.me/57{numero}?text={quote(resumen[:600])}"
-    return {"token": chat["token"], "estado": chat["estado"], "whatsapp": enlace,
+    return {"ia": ia.activa(), "token": chat["token"], "estado": chat["estado"], "whatsapp": enlace,
             "mensajes": [{"autor": m["autor"], "texto": m["texto"]} for m in mensajes]}
 
 
@@ -79,23 +80,51 @@ def mensaje():
     if db.uno("SELECT COUNT(*) AS n FROM mensajes WHERE chat_id = ?", (chat["id"],))["n"] >= 200:
         abort(429)
     agregar(chat["id"], "cliente", texto)
+    db.guardar()  # no dejar la base bloqueada mientras se consulta la IA
     if chat["estado"] == "bot":
-        respuesta, persona = bot.responder(texto)
-        if respuesta is None:
-            # dos mensajes seguidos sin entender: mejor que atienda una persona
-            previo = db.uno("SELECT texto FROM mensajes WHERE chat_id = ? AND autor = 'bot' ORDER BY id DESC LIMIT 1",
-                            (chat["id"],))
-            no_entendi = "No entendí bien. Prueba con otras palabras o toca \"Hablar con una persona\"."
-            if previo and previo["texto"] == no_entendi:
-                persona = True
-            else:
-                agregar(chat["id"], "bot", no_entendi)
-        elif respuesta:
-            agregar(chat["id"], "bot", respuesta)
-        if persona:
+        if bot.pide_persona(texto):
             pasar_a_persona(chat)
+        elif not (ia.activa() and request.form.get("ia") == "si" and con_ia(chat, texto)):
+            con_reglas(chat, texto)
     db.guardar()
     return vista(chat["id"])
+
+
+def con_ia(chat, texto):
+    """Devuelve False si la IA falla, para que respondan las reglas."""
+    estado = bot.estado_de_pedido(texto)
+    if estado:  # el estado de un pedido sale directo de la base, sin pasar por Google
+        agregar(chat["id"], "bot", estado)
+        return True
+    mensajes = db.todos("SELECT autor, texto FROM mensajes WHERE chat_id = ? ORDER BY id", (chat["id"],))
+    # las respuestas con estados de pedidos no se envían a Google
+    mensajes = [m for m in mensajes if not m["texto"].startswith("Tu pedido RA-")]
+    try:
+        respuesta, persona = ia.responder(mensajes)
+    except ia.FalloIA:
+        return False
+    if persona:
+        pasar_a_persona(chat)
+    else:
+        agregar(chat["id"], "bot", respuesta)
+    return True
+
+
+def con_reglas(chat, texto):
+    respuesta, persona = bot.responder(texto)
+    if respuesta is None:
+        # dos mensajes seguidos sin entender: mejor que atienda una persona
+        previo = db.uno("SELECT texto FROM mensajes WHERE chat_id = ? AND autor = 'bot' ORDER BY id DESC LIMIT 1",
+                        (chat["id"],))
+        no_entendi = "No entendí bien. Prueba con otras palabras o toca \"Hablar con una persona\"."
+        if previo and previo["texto"] == no_entendi:
+            persona = True
+        else:
+            agregar(chat["id"], "bot", no_entendi)
+    elif respuesta:
+        agregar(chat["id"], "bot", respuesta)
+    if persona:
+        pasar_a_persona(chat)
 
 
 @bp.post("/persona")

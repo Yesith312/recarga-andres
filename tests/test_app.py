@@ -8,6 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import ia  # noqa: E402
 import siambhau  # noqa: E402
 from app import create_app  # noqa: E402
 from security import reiniciar_limites  # noqa: E402
@@ -139,6 +140,33 @@ class TiendaTest(unittest.TestCase):
     def test_bot_dos_dudas_pasan_a_persona(self):
         t = self.post("/soporte/mensaje", texto="xyz").get_json()["token"]
         self.assertEqual(self.post("/soporte/mensaje", token=t, texto="qwerty").get_json()["estado"], "humano")
+
+    def test_ia(self):
+        self.app.config["GEMINI_API_KEY"] = "falsa"
+        with mock.patch.object(ia, "_llamar", return_value="Respuesta de la IA") as llamada:
+            sin = self.post("/soporte/mensaje", texto="como pago").get_json()
+            self.assertFalse(llamada.called)  # sin autorización no se envía nada
+            self.post("/soporte/mensaje", token=sin["token"], ia="si",
+                      texto="mi correo es a@b.com y mi id 123 456 789")
+            enviado = str(llamada.call_args)
+            self.assertNotIn("a@b.com", enviado)
+            self.assertNotIn("123 456 789", enviado)
+        with mock.patch.object(ia, "_llamar", return_value="[PERSONA]"):
+            d = self.post("/soporte/mensaje", token=sin["token"], ia="si", texto="me cobraron doble").get_json()
+        self.assertEqual(d["estado"], "humano")
+
+    def test_ia_caida_usa_reglas(self):
+        self.app.config["GEMINI_API_KEY"] = "falsa"
+        with mock.patch.object(ia, "_llamar", side_effect=ia.FalloIA("x")):
+            d = self.post("/soporte/mensaje", ia="si", texto="como pago").get_json()
+        self.assertIn("Nequi", d["mensajes"][-1]["texto"])
+
+    def test_panel_asistente(self):
+        self.entrar()
+        self.post("/admin/asistente", "/admin/asistente", accion="guardar", ia_info="Horario de prueba")
+        self.assertIn("Horario de prueba", self.c.get("/admin/asistente").get_data(as_text=True))
+        with self.app.app_context():
+            self.assertIn("Horario de prueba", ia.instrucciones())
 
 
 class MigracionTest(unittest.TestCase):
